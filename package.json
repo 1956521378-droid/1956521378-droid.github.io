@@ -1,13 +1,38 @@
 {
   "name": "explore",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
+  "description": "以花为入口的中文 3DGS 沉浸式站点：Next.js 静态导出 + three.js WebGPU 高斯泼溅，模型自研量化 63 MB → 19 MB",
+  "keywords": [
+    "3dgs",
+    "gaussian-splatting",
+    "three.js",
+    "webgpu",
+    "nextjs",
+    "static-site",
+    "webgl"
+  ],
+  "license": "MIT",
+  "author": "1956521378-droid",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1956521378-droid/1956521378-droid.github.io.git"
+  },
+  "bugs": {
+    "url": "https://github.com/1956521378-droid/1956521378-droid.github.io/issues"
+  },
+  "homepage": "https://github.com/1956521378-droid/1956521378-droid.github.io#readme",
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "build:static": "node scripts/build-static.mjs",
-    "serve:out": "node scripts/serve-out.mjs 3125"
+    "serve:out": "node scripts/serve-out.mjs 3125",
+    "quantize": "node scripts/quantize-splat.mjs public/models public/models"
   },
   "dependencies": {
     "gsap": "^3.13.0",

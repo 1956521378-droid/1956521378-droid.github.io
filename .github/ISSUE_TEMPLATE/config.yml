@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题
+    url: https://github.com/1956521378-droid/1956521378-droid.github.io/security/advisories/new
+    about: 不要用 public issue 报告漏洞，走私密渠道（见 SECURITY.md）
+  - name: 先读文档
+    url: https://github.com/1956521378-droid/1956521378-droid.github.io/blob/main/docs/ARCHITECTURE.md
+    about: 架构、模型管线、部署三篇文档能省掉一半提问

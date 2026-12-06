@@ -1,0 +1,25 @@
+# 跨编辑器一致的缩进与换行。不要在这里做格式化（仓库没有 Prettier/ESLint 自动格式化）
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{js,jsx,mjs,cjs,json,css,md,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+# 文档里行尾两个空格是有意的换行，不要剪
+trim_trailing_whitespace = false
+
+[*.{sh,conf}]
+indent_style = space
+indent_size = 2
+
+[*.{ply,bin}]
+# 二进制：别让编辑器尝试按文本打开
+insert_final_newline = false
+trim_trailing_whitespace = false

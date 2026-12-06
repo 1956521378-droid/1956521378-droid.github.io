@@ -71,8 +71,28 @@ child.on('exit', (code, signal) => {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.renameSync(distDir, outDir);
 
+  // 只保留页面真正引用的模型：从 flowers.js 里解析 model 字段，
+  // 未被引用的 .ply/.bin（量化源文件与 tulip 变体）一律剔除，避免 395 MB 混进上传包。
+  const modelsDir = path.join(outDir, 'models');
+  const flowersSrc = fs.readFileSync(path.join(root, 'src/data/flowers.js'), 'utf8');
+  const referenced = new Set(
+    [...flowersSrc.matchAll(/model:\s*'\/models\/([^']+)'/g)].map((m) => m[1]),
+  );
+  let removedModels = 0;
+  if (fs.existsSync(modelsDir)) {
+    for (const name of fs.readdirSync(modelsDir)) {
+      if (referenced.has(name)) continue;
+      if (!/\.(ply|bin)$/.test(name)) continue;
+      fs.unlinkSync(path.join(modelsDir, name));
+      removedModels += 1;
+    }
+  }
+
   const { files, bytes } = walk(outDir);
   console.log(`\n[build:static] 完成 → ${outDir}`);
   console.log(`[build:static] ${files} 个文件 / ${humanSize(bytes)}`);
+  if (removedModels) {
+    console.log(`[build:static] 已剔除 ${removedModels} 个 .ply 源模型（页面用 .bin）`);
+  }
   console.log('[build:static] 上传：tar -czf explore-out.tar.gz -C out .  然后 scp 到服务器解包');
 });

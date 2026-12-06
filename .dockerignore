@@ -1,0 +1,39 @@
+# 构建上下文瘦身：仓库里 public/ 有 600 MB 级素材，整包发给 docker 守护进程太慢。
+# 注意：不要排除 public/models/*.bin —— 站点实际加载的是量化模型，构建要把它搬进 out/。
+
+# 版本控制与依赖
+.git
+.gitignore
+.gitattributes
+node_modules
+.npm-cache
+
+# 构建产物（镜像里会重新构建）
+out
+.next
+.next-export
+*.tsbuildinfo
+
+# 源 .ply 不进镜像：站点用 .bin，build:static 也不需要 .ply
+public/models/*.ply
+public/**/*.psd
+public/**/*.blend
+
+# 仓库文档与协作配置（不影响产物）
+docs
+.github
+*.md
+!README.md
+LICENSE
+.editorconfig
+docker-compose*.yml
+Dockerfile
+.dockerignore
+
+# 本地与系统杂项
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

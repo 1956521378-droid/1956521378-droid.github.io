@@ -68,7 +68,7 @@ git ls-files -s | Measure-Object -Line
 | 仓库名 | 站点地址 | 是否要改代码 |
 | --- | --- | --- |
 | `<你的用户名>.github.io` | `https://<用户名>.github.io/`（根路径） | **不用改**，推荐 |
-| 任意名字，如 `explore` | `https://<用户名>.github.io/explore/`（子路径） | 需要 `NEXT_BASE_PATH=/explore` + 改 18 处绝对资源路径（见 §8） |
+| 任意名字，如 `explore` | `https://<用户名>.github.io/explore/`（子路径） | 需要 `NEXT_BASE_PATH=/explore` + 改 29 处绝对资源路径（见 §8） |
 
 **命令行方式**（装了 gh 才行；本机没有，`winget install GitHub.cli` 可装）：
 
@@ -137,7 +137,7 @@ https://<域名>/随便什么东西            出现自定义 404 页，不是 
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
 | 首页白屏 / 控制台 `/_next/...` 404 | 项目页没加 basePath | 确认 Actions 里 `base path = '/仓库名'`，或在 Variables 里手工设 `BASE_PATH` |
-| 页面在但模型转不动、`/models/*.ply` 404 | 源码里 18 处写死了 `/models`、`/images` 绝对路径，basePath 不会改写字符串 | 见 §8，改走 `NEXT_PUBLIC_BASE_PATH` 前缀；或直接用用户页/自定义域名跑根路径 |
+| 页面在但模型转不动、`/models/*.bin` 404 | 源码里 29 处写死了 `/models`、`/images` 绝对路径，basePath 不会改写字符串 | 见 §8，改走 `NEXT_PUBLIC_BASE_PATH` 前缀；或直接用用户页/自定义域名跑根路径 |
 | `/flower/sakura` 能开但 `/flower/sakura/` 404 | Pages 只把 `/x` 映射到 `x.html`，不把 `/x/` 映射到同一文件 | 站内链接本来就是无斜杠形式；要两种都通则加 §9 的 postbuild 复制 |
 | 字体变成系统衬线 | CSS 里 3 处 `url('/fonts/...')` 也是绝对路径 | 同 §8 |
 
@@ -192,11 +192,13 @@ export const asset = (p) => `${BASE}${p}`;
 
 | 文件 | 行 | 现状 |
 | --- | --- | --- |
-| `src/data/flowers.js` | 22, 23, 34, 35, 45, 46, 55, 56, 66, 67 | `image: '/images/x.jpg'`、`model: '/models/x.ply'` |
+| `src/data/flowers.js` | 22, 23, 24, 34, 35, 36, 45, 46, 47, 55, 56, 58, 66, 67, 68 | `image: '/images/x.jpg'`、`model: '/models/x.bin'`、`backdrop: '/backdrops/x.jpg'` |
 | `src/data/carousel.js` | 6 | `` `/images/carousel3/${n}.webp` `` |
 | `src/data/zine.js` | 31 | `` `/images/zine/p${...}.webp` `` |
 | `src/app/read/[slug]/page.js` | 31, 39, 48 | `src: '/images/reading/*.webp'` |
 | `src/components/epilogue/Epilogue.jsx` | 216 | `src="/images/epilogue/lily.webp"` |
+| `src/data/readEmbeds.js` | 10, 12, 14, 16 | `/ming/`、`/xin2/`、`/iris/`、`/tiandi/` 的 iframe src |
+| `src/app/layout.js` | 41 | `<Script src="/reveal.js">` |
 | `src/styles/globals.css` | 9 | `url('/fonts/Semestha.ttf')` |
 | `src/components/read/ReflectionCard.module.css` | 15, 23 | `url('/fonts/CormorantGaramond-*.woff2')` |
 

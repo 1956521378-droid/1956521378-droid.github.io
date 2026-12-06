@@ -3,8 +3,8 @@
 #   docker build -t explore:latest .
 #   docker run -d --name explore -p 80:80 --restart=always explore:latest
 #
-# 注意构建上下文包含 public/models（约 400 MB），docker build 会把它整包发给守护进程；
-# 机器上没有现成大镜像时，直接用 tar + scp 上传 out/ 更省事。
+# 注意：仓库 .dockerignore 已排除源 .ply（63 MB×7）与 .git / out / .next，
+# 否则构建上下文约 600 MB，整包发给守护进程会非常慢。站点实际加载的是 public/models/*.bin。
 
 FROM node:22-alpine AS build
 WORKDIR /app

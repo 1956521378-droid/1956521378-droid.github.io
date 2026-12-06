@@ -1,0 +1,58 @@
+name: 功能建议
+description: 想要新页面、新交互、新的模型处理方式
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先说清楚**它解决什么问题**，再说要怎么做。这个仓库体量小、约束硬（纯静态、无服务端），
+        一个"能不能加个后台"的提议大概率会被改成"能不能预生成一份 JSON"。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 现在卡在哪
+      description: 用户/你在什么场景下觉得别扭
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 想做成什么样
+      description: 交互、视觉、数据流都可以写；有参考站点更好
+    validations:
+      required: true
+
+  - type: dropdown
+    id: layer
+    attributes:
+      label: 大致落在哪一层
+      options:
+        - 内容 / 文案 / 数据（src/data）
+        - 页面与布局（src/app）
+        - 交互与动画（src/components）
+        - 3DGS 渲染或模型管线（src/lib、scripts）
+        - 构建与部署
+        - 不确定
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: 静态化自查
+      description: "这个站必须能 `output: 'export'` 成纯静态"
+      options:
+        - label: 这个功能不需要服务端（无 cookies / headers / 运行期 fetch / 未枚举动态路由）
+        - label: 新增动画可以挂 useReducedMotion 降级
+        - label: 如果涉及新素材，我有来源与授权
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的别的做法
+      description: 以及为什么不够好（可留空）
+    validations:
+      required: false

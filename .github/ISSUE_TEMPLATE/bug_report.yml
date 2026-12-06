@@ -1,0 +1,81 @@
+name: Bug 报告
+description: 站点行为不对、页面坏了、模型转不出来
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。**安全问题不要开 issue**，见 [SECURITY.md](../blob/main/SECURITY.md)。
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响范围
+      options:
+        - 首页 / 入场动画
+        - 花卉 3DGS 展示页（模型、转动、取景）
+        - 阅读页（/read/*）
+        - 感想卡片 / 结语
+        - 构建（npm run build:static）或部署
+        - 移动端 / 响应式
+        - 其它
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: 出问题的地址
+      description: 完整 URL，或本地路径（如 /flower/sakura）
+      placeholder: https://…/flower/sakura
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象
+      description: 你看到什么，期望看到什么
+      placeholder: |
+        实际：模型区域整片空白，控制台无报错
+        期望：能看到花，可以拖动旋转
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 /flower/sakura
+        2. 等待模型加载
+        3. 拖动旋转 → 一片空白
+    validations:
+      required: true
+
+  - type: textarea
+    id: console
+    attributes:
+      label: 控制台 / 构建日志
+      description: 有报错就贴关键几行，没有就写"无"
+      render: shell
+    validations:
+      required: false
+
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: 浏览器 + 版本、系统、是否移动端；本地还可以给 Node 版本
+      placeholder: Chrome 131 / Windows 11 / 桌面；Node 22.12
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查
+      options:
+        - label: 我确认这是 3D 页"整片空白"时，已先读过 docs/MODELS.md 的两个坑
+        - label: 我确认本地 `npm run serve:out` 下也能复现（或说明只在线上出现）

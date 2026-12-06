@@ -6,6 +6,7 @@ import { WebGPURenderer } from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GaussianSplat } from 'three/addons/objects/GaussianSplat.js';
 import { GaussianSplatPLYLoader } from 'three/addons/loaders/GaussianSplatPLYLoader.js';
+import { loadQuantizedSplat } from '@/lib/quantizedSplat';
 import {
   applyMinimumScreenSize,
   convertOpenCVToThreeAxes,
@@ -44,10 +45,47 @@ const COPY_RATIO = 0.34;
 
 const copyWidthFor = (w) => (w >= COPY_WIDE ? Math.min(w * COPY_RATIO, COPY_MAX) : 0);
 
+/**
+ * 带字节进度的模型下载。
+ * 模型单文件 60 MB 级，弱网要几十秒；没有进度反馈时用户会以为「加载不出来」。
+ * 返回 ArrayBuffer，交给 loader.parse() 解析（与 loadAsync 等价）。
+ */
+async function fetchWithProgress(url, onProgress) {
+  const res = await fetch(url, { cache: 'force-cache' });
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+  const total = Number(res.headers.get('content-length')) || 0;
+
+  if (!res.body?.getReader) {
+    const buf = await res.arrayBuffer();
+    onProgress(null);
+    return buf;
+  }
+
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    onProgress(total ? Math.min(99, Math.round((received / total) * 100)) : null);
+  }
+
+  const out = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out.buffer;
+}
+
 export default function GaussianSplatStage({ flower }) {
   const mountRef = useRef(null);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [message, setMessage] = useState('');
+  const [progress, setProgress] = useState(null); // 0-99 下载百分比，null=未知
 
   useEffect(() => {
     let disposed = false;
@@ -60,6 +98,7 @@ export default function GaussianSplatStage({ flower }) {
       mount.replaceChildren();
       setStatus('loading');
       setMessage('');
+      setProgress(null);
 
       const width = mount.clientWidth;
       const height = mount.clientHeight;
@@ -124,8 +163,19 @@ export default function GaussianSplatStage({ flower }) {
       let splat = null;
 
       try {
-        const loader = new GaussianSplatPLYLoader();
-        geometry = await loader.loadAsync(flower.model);
+        const report = (pct) => {
+          if (!disposed) setProgress(pct);
+        };
+        if (flower.model.endsWith('.bin')) {
+          // 量化格式：19 MB 级，点的数量与分布不变
+          geometry = await loadQuantizedSplat(flower.model, report);
+        } else {
+          const loader = new GaussianSplatPLYLoader();
+          const buffer = await fetchWithProgress(flower.model, report);
+          if (disposed) return;
+          geometry = loader.parse(buffer);
+        }
+        if (disposed) return;
       } catch (err) {
         if (disposed) {
           renderer.domElement.remove();
@@ -146,9 +196,9 @@ export default function GaussianSplatStage({ flower }) {
         return;
       }
 
-      convertOpenCVToThreeAxes(geometry);
-
       const subject = measureSubject(geometry);
+      // 排序依赖整体包围盒（GaussianSplat 用它算深度分箱），必须显式计算
+      geometry.computeBoundingBox();
       const center = new THREE.Vector3(subject.center.x, subject.center.y, subject.center.z);
 
       // 取景：主体要容纳的区域是「文字竖栏右边那一片」，不是整屏
@@ -167,9 +217,9 @@ export default function GaussianSplatStage({ flower }) {
       // 允许按花微调（个别高调白底原片需要更近的机位），默认不缩放
       // 默认把主体再推近一点（0.84），让花卉占得更满、背景板的接缝被推出画面；
       // 个别图（高调白底、主体偏小）在数据里用 framing.scale 单独覆盖。
-      const distance = baseDistance * (flower.framing?.scale ?? 0.84);
+      const distance = flower.framing?.distance ?? baseDistance * (flower.framing?.scale ?? 0.84);
 
-      // 三分之四视角：相机略偏到主体左前方，避免正对
+            // 三分之四视角：相机略偏到主体左前方，避免正对
       camera.position.set(center.x + distance * 0.16, center.y + distance * 0.06, center.z + distance);
       camera.lookAt(center);
 
@@ -258,7 +308,7 @@ export default function GaussianSplatStage({ flower }) {
       {status === 'loading' && (
         <div className="splat-state">
           <span className="splat-spinner" aria-hidden="true" />
-          正在展开…
+          正在展开…{progress ? ` ${progress}%` : ''}
         </div>
       )}
 
@@ -267,3 +317,5 @@ export default function GaussianSplatStage({ flower }) {
     </div>
   );
 }
+
+

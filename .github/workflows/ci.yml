@@ -1,0 +1,90 @@
+name: CI
+
+# 只做校验，不发布。发布由 deploy.yml 负责。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build static export
+        run: npm run build:static
+
+      - name: Verify artifact
+        run: |
+          set -e
+          missing=0
+          for f in out/index.html out/404.html; do
+            if [ ! -f "$f" ]; then echo "缺少 $f"; missing=1; fi
+          done
+          # 五朵花的静态页必须都在（generateStaticParams 漏一个就会少页）
+          for s in lily-of-the-valley sakura iris tulip camellia; do
+            [ -f "out/flower/$s.html" ] || { echo "缺少 out/flower/$s.html"; missing=1; }
+          done
+          # 页面引用的模型必须被搬进产物，且 build:static 已剔除未引用的
+          for s in lily-of-the-valley sakura iris tulip camellia; do
+            [ -f "out/models/$s.bin" ] || { echo "缺少 out/models/$s.bin"; missing=1; }
+          done
+          [ "$missing" = "0" ] || exit 1
+          du -sh out
+          ls out/models
+
+      - name: Guard against committed build output
+        run: |
+          set -e
+          for p in out .next .next-export node_modules; do
+            if git ls-files --error-unmatch "$p" >/dev/null 2>&1; then
+              echo "$p 被提交进了仓库；先 git rm -r --cached $p 再提交"; exit 1
+            fi
+          done
+          echo "OK"
+
+      - name: Check docs references
+        run: |
+          set -e
+          # README / docs 里指向仓库内文件的相对链接必须真实存在
+          fail=0
+          for ref in $(grep -rhoE '\]\(([A-Za-z0-9_./-]+\.(md|png|jpg|json|mjs|yml))\)' README.md docs/*.md CONTRIBUTING.md SECURITY.md CHANGELOG.md \
+                       | sed -E 's/^\]\(//; s/\)$//' | sort -u); do
+            case "$ref" in
+              http*) continue ;;
+            esac
+            if [ ! -e "$ref" ] && [ ! -e "docs/$ref" ]; then
+              echo "死链: $ref"; fail=1
+            fi
+          done
+          [ "$fail" = "0" ] || exit 1
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: npm audit (high and above)
+        run: npm audit --audit-level=high
+        continue-on-error: true

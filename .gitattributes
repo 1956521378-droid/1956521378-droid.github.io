@@ -1,2 +1,48 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# 默认按文本处理并统一 LF；二进制显式标记，避免 git 对大文件做文本 diff / EOL 转换
+* text=auto eol=lf
+
+# ── 二进制：模型与素材（体积大，绝不能被当成文本处理） ──────────────────
+*.ply   binary
+*.bin   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.avif  binary
+*.gif   binary
+*.ico   binary
+*.mp4   binary
+*.glb   binary
+*.gltf  binary -diff
+*.woff  binary
+*.woff2 binary
+*.ttf   binary
+*.otf   binary
+*.zip   binary
+
+# ── 文本：显式声明，保证跨平台一致 ─────────────────────────────────────
+*.js    text eol=lf
+*.jsx   text eol=lf
+*.mjs   text eol=lf
+*.cjs   text eol=lf
+*.css   text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.sh    text eol=lf
+*.html  text eol=lf
+
+# 构建产物与生成物：不参与 diff、不计入语言统计
+out/            -diff -merge linguist-generated=true
+.next/          -diff -merge linguist-generated=true
+.next-export/   -diff -merge linguist-generated=true
+package-lock.json -diff linguist-generated=true
+
+# GitHub 语言统计：把素材目录排除掉，免得 SVG/HTML 抢占仓库语言占比
+public/**        linguist-vendored
+docs/assets/**   linguist-documentation
+
+# 部署脚本按 shell 语法高亮
+deploy/*.sh     text eol=lf
+deploy/*.conf   text eol=lf

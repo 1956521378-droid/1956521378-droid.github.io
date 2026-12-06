@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### 变更
+
+- 依赖升级：`next` 16.4.6 → 16.5.0；GitHub Actions `checkout` 4 → 7、`setup-node` 4 → 7、`configure-pages` 5 → 6、`upload-pages-artifact` 3 → 5、`deploy-pages` 4 → 5（本地 `npm run build:static` 复验通过，14 个静态页面、167 个文件 / 113.9 MB）
+- README 截图换成线上真实页面：首页、`/flower/sakura` 花页、移动端首页（此前两张是阅读页，与图注不符）
+
+### 发布
+
+- 打 `v0.2.0` tag 并发布 Release
+
 ### 计划中
 
 - 自定义域名 + 长期托管在自有服务器

@@ -9,15 +9,17 @@
 
 [![Deploy](https://github.com/1956521378-droid/1956521378-droid.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/1956521378-droid/1956521378-droid.github.io/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
-[![Next.js](https://img.shields.io/badge/Next.js-16.4-black.svg)](https://nextjs.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5-black.svg)](https://nextjs.org/)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-informational.svg)](package.json)
 
 ![首页](docs/assets/home.png)
 
 <p align="center">
-  <img src="docs/assets/flower.png" width="70%" alt="花卉 3DGS 展示页" />
-  <img src="docs/assets/mobile.png" width="20%" alt="移动端" />
+  <img src="docs/assets/flower.png" width="70%" alt="樱花 3D 高斯泼溅展示页" />
+  <img src="docs/assets/mobile.png" width="20%" alt="移动端首页" />
 </p>
+
+<p align="center"><sub>首页 / <code>/flower/sakura</code> / 移动端 —— 均为线上 <a href="https://1956521378-droid.github.io/">1956521378-droid.github.io</a> 的实拍截图</sub></p>
 
 ---
 

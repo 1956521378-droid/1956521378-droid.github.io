@@ -88,11 +88,38 @@ child.on('exit', (code, signal) => {
     }
   }
 
+  // 尾斜杠兼容：Next 导出的是 `flower/sakura.html`，但 GitHub Pages / 多数对象存储
+  // 只做 `x → x.html` 映射，不做 `x/ → x/index.html`。这里给每个路由再补一份
+  // `flower/sakura/index.html`，让 `/flower/sakura` 与 `/flower/sakura/` 都能打开。
+  let mirrored = 0;
+  function mirrorRouteIndex(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === '_next') continue;
+        mirrorRouteIndex(full);
+        continue;
+      }
+      if (!entry.name.endsWith('.html')) continue;
+      if (entry.name === 'index.html' || entry.name === '404.html') continue;
+      const routeDir = path.join(dir, entry.name.slice(0, -'.html'.length));
+      const target = path.join(routeDir, 'index.html');
+      if (fs.existsSync(target)) continue;
+      fs.mkdirSync(routeDir, { recursive: true });
+      fs.copyFileSync(full, target);
+      mirrored += 1;
+    }
+  }
+  mirrorRouteIndex(outDir);
+
   const { files, bytes } = walk(outDir);
   console.log(`\n[build:static] 完成 → ${outDir}`);
   console.log(`[build:static] ${files} 个文件 / ${humanSize(bytes)}`);
   if (removedModels) {
     console.log(`[build:static] 已剔除 ${removedModels} 个 .ply 源模型（页面用 .bin）`);
+  }
+  if (mirrored) {
+    console.log(`[build:static] 已生成 ${mirrored} 个 <route>/index.html（尾斜杠兼容）`);
   }
   console.log('[build:static] 上传：tar -czf explore-out.tar.gz -C out .  然后 scp 到服务器解包');
 });

@@ -20,6 +20,7 @@
 - GitHub Pages 自动部署：`.github/workflows/deploy.yml`（basePath 自动推导 + 产物校验）
 - 仓库文档体系：README、ARCHITECTURE、MODELS、DEPLOY、REPO-SETUP、CONTRIBUTING、CHANGELOG、SECURITY、CODE_OF_CONDUCT
 - 协作配置：issue 模板（Bug / 功能建议）、PR 模板、`CI` 工作流（构建 + 产物完整性 + 文档死链 + 体积守卫）、`Dependabot` 依赖更新
+- 仓库更名为 `1956521378-droid.github.io`，GitHub Pages 以 Actions 产物发布在域名根路径：<https://1956521378-droid.github.io/>
 
 ### 变更
 

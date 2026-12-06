@@ -1,6 +1,21 @@
 # 仓库设置清单
 
-仓库里能提交的东西已经在位（README / LICENSE / CONTRIBUTING / SECURITY / CHANGELOG / issue & PR 模板 / CI / Dependabot / 三篇 docs）。剩下这些**只能在网页上点**，照着做一遍就是一个标准开源仓库。
+仓库里能提交的东西已经在位（README / LICENSE / CONTRIBUTING / SECURITY / CHANGELOG / CODE_OF_CONDUCT / issue & PR 模板 / CI / Dependabot / 四篇 docs）。下面这些原本"只能在网页上点"，其中大部分已在 2026-12-06 通过 GitHub API 直接配置完成：
+
+| 项 | 状态 |
+| --- | --- |
+| About：description / homepage / topics（11 个） | ✅ 已设置 |
+| License 标识 MIT | ✅ |
+| 合并策略（仅 squash）+ 自动删除头分支 | ✅ |
+| `main` 分支保护（禁 force push / 禁删除，不强制 PR） | ✅ |
+| Pages（`build_type=workflow`，根路径发布） | ✅ 已上线 <https://1956521378-droid.github.io/> |
+| Dependabot alerts + security updates | ✅ |
+| secret scanning + push protection | ✅（public 仓库默认开启） |
+| CodeQL / code scanning | ⬜ 未开（纯前端收益有限，要单独加工作流文件） |
+| social preview 图 | ⬜ 需手工上传 1280×640 |
+| 第一个 Release（`v0.2.0` tag） | ⬜ 未打 |
+
+以下是逐项细节，留作复核与迁移参考。
 
 地址约定：`https://github.com/1956521378-droid/1956521378-droid.github.io/settings`
 
@@ -112,11 +127,14 @@ git push origin v0.2.0
 
 ---
 
-## 11. 如果要改名（推荐改成 `<owner>.github.io`）
+## 11. 改名记录（已完成）
+
+> 2026-12-06 已通过 API 完成：仓库名 `explore` → `1956521378-droid.github.io`，Pages `build_type` 设为 `workflow`，站点已在 <https://1956521378-droid.github.io/> 上线，首屏 32 个站内资源全部 200。
+> 本节保留为记录与回滚参考。
 
 原因见 [DEPLOY.md](DEPLOY.md)：只有仓库名等于 `<owner>.github.io`，Pages 才在根路径发布，源码里写死的 `'/models/*'`、`'/images/*'`、`'/fonts/*'` 才不会 404。
 
-改法：**Settings → General → Repository name** 改成 `1956521378-droid.github.io` → Rename。
+当时的改法：**Settings → General → Repository name** 改成 `1956521378-droid.github.io` → Rename。
 
 改名后：
 

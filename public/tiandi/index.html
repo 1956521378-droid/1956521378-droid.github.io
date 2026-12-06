@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>天地之间 · 山水与生命</title><style>
+:root{--ink:#273833;--shift:0px;--progress:0;--heroY:0px}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font:18px/2.08 "Noto Serif SC","Songti SC","STSong",serif;background:linear-gradient(#f4f0e6,#eff0e9 55%,#e2e9e7);overflow-x:hidden}.hero{height:100vh;height:100svh;min-height:100vh;display:grid;place-items:center;color:white;background:linear-gradient(#10243a20,#0e1c2c70),url('img/01-morning-pavilion.webp') center calc(52% + var(--heroY))/cover;text-align:center}.hero h1{font-size:clamp(42px,8vw,86px);letter-spacing:.2em;font-weight:400;text-shadow:0 3px 28px #16253466}.lead,.story{width:min(760px,calc(100% - 44px));margin:0 auto}.lead{padding:58px 0 46px}.lead p,.story p{margin:0 0 1.05em;text-indent:2em}.lead p{opacity:1;filter:none;transform:none}.reading{position:relative}.gallery{height:30vh;min-height:190px;max-height:285px;position:sticky;top:0;z-index:4;display:flex;align-items:center;overflow:hidden;background:#f4f0e6ed;backdrop-filter:blur(14px);border-block:1px solid #a8a28e66}.rail{display:flex;align-items:center;gap:16px;width:max-content;padding:16px 7vw;transform:translate3d(var(--shift),0,0);will-change:transform}.frame{width:clamp(270px,38vw,470px);height:clamp(155px,23vh,230px);margin:0;flex:none;display:grid;place-items:center;overflow:hidden;background:#e7e5df;box-shadow:0 10px 28px #26352a1c}.frame img{width:100%;height:100%;display:block;object-fit:contain;transition:filter .8s;filter:saturate(.9)}.frame.active img{filter:saturate(1.04)}.story{padding:58px 0 130px}.story p{opacity:.12;filter:blur(1px);transform:translateY(7px);transition:opacity .5s,filter .5s,transform .5s,color .4s}.story p.visible{opacity:1;filter:none;transform:none}.story p.current{color:#1b342e;text-shadow:0 0 20px #a7b6a955}.progress{height:2px;position:fixed;top:0;left:0;z-index:8;width:calc(var(--progress)*100%);background:#687c6a}.endspace{display:none}@media(max-width:650px){body{font-size:16px}.hero{min-height:450px}.lead{padding:38px 0 32px}.gallery{height:24vh;min-height:150px}.rail{gap:10px;padding:12px 5vw}.frame{width:77vw;height:18vh;min-height:125px}.story{padding-top:38px}.story p{opacity:.28}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.story p{opacity:1;filter:none;transform:none;transition:none}.frame img{transition:none}}
+<style id="landscape-finish">
+:root{--ink:#23343d;--paper:#e9eef0;--mist:#dce6e9;--blue:#526c80;--gold:#b89d68;--line:#9aaeb2}body{background:linear-gradient(180deg,#e8edf0 0%,#eef0ec 31%,#e4ebea 64%,#d8e2e3 100%);color:var(--ink)}.hero{background-image:linear-gradient(180deg,#172c3a15,#172b39a1),url('img/01-morning-pavilion.webp');box-shadow:inset 0 -1px #d8dedb}.hero:after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,#dce5e5);opacity:.45;pointer-events:none}.hero h1{letter-spacing:.24em;color:#f3f0e7;text-shadow:0 3px 24px #162c3a88}.lead{position:relative}.lead:before{content:"";display:block;width:54px;height:1px;background:var(--gold);margin:0 auto 34px;box-shadow:0 5px 0 #9eb0ad55}.lead p,.story p{transition:color .45s,opacity .55s,filter .55s,transform .55s}.lead p:hover,.story p.current{color:#365568}.gallery{background:linear-gradient(180deg,#e6ecebeF,#e4ebebed);border-block-color:#9eafb081;box-shadow:0 8px 25px #3e586010}.gallery:before,.gallery:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:5vw;pointer-events:none}.gallery:before{left:0;background:linear-gradient(90deg,#e6eceb,transparent)}.gallery:after{right:0;background:linear-gradient(270deg,#e6eceb,transparent)}.frame{background:#d8e1e2;border:1px solid #ffffffb5;box-shadow:0 12px 30px #304a581f,0 2px 5px #304a580c;transition:transform .55s,box-shadow .55s}.frame.active{transform:translateY(-3px);box-shadow:0 18px 38px #304a5830,0 0 0 1px #b89d6860}.frame img{filter:saturate(.88) contrast(.98)}.frame.active img{filter:saturate(1.02) contrast(1.01)}.story{position:relative}.story:before{content:"";position:absolute;left:50%;top:20px;width:28px;height:1px;background:var(--gold);transform:translateX(-50%)}.story p.current{ text-shadow:0 0 18px #a7c0c63d}.progress{background:linear-gradient(90deg,#b89d68,#718d9a,#536c80);box-shadow:0 0 8px #718d9a66}.endspace{position:relative}.endspace:before{content:"";position:absolute;left:0;right:0;top:25%;height:140px;opacity:.2;background:linear-gradient(135deg,transparent 49.6%,#58717b 50%,transparent 50.4%) 0 0/180px 100%,linear-gradient(25deg,transparent 49.6%,#58717b 50%,transparent 50.4%) 70px 0/210px 100%;mask-image:linear-gradient(transparent,#000,transparent)}
+@media(max-width:650px){.gallery:before,.gallery:after{width:3vw}.lead:before{margin-bottom:25px}}
+</style></style><style id="gallery-size-fix">
+.gallery{height:36vh;min-height:240px;max-height:360px}.frame{width:clamp(340px,44vw,600px);height:clamp(205px,29vh,310px);border:0!important;outline:0;box-shadow:0 14px 34px #263b4518}.frame img{object-fit:contain;width:100%;height:100%;max-width:100%;max-height:100%}@media(max-width:650px){.gallery{height:28vh;min-height:185px;max-height:260px}.frame{width:84vw;height:24vh;min-height:160px;max-height:225px;border:0!important}}
+</style><style id="remove-all-gallery-borders">
+body .gallery{border:0!important;outline:0!important;box-shadow:none!important}body .gallery .rail figure.frame,body .gallery .rail figure.frame img{border:0!important;outline:0!important;box-shadow:none!important}body .gallery .rail figure.frame{background:transparent!important}body .gallery .rail figure.frame img{object-fit:contain}
+</style><style id="soft-background-transition">
+body{background:linear-gradient(180deg,#e8edf0 0%,#edf0ed 42%,#e7ecea 72%,#dfe7e7 100%)}.hero{position:relative;isolation:isolate;box-shadow:none!important}.hero:after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:clamp(190px,30vh,340px);background:linear-gradient(180deg,rgba(232,237,240,0) 0%,rgba(232,237,240,.12) 34%,rgba(232,237,240,.62) 72%,#e8edf0 100%);opacity:1!important;pointer-events:none}.hero h1{position:relative;z-index:2}
+</style><style id="tune-hero-rail">html{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar{width:0;height:0;display:none}body::-webkit-scrollbar{width:0;height:0;display:none}.hero h1{transform:translateY(-5vh)}.reading{padding-bottom:0}.story{padding-bottom:0}.rail{transition:none}</style></head><body><div class="progress"></div><header class="hero"><h1><span class="t">天</span><span class="t">地</span><span class="t">之</span><span class="t">间</span></h1></header><article class="lead"><p>当我们仰望星空，见到星辰流转的时候；</p>
+<p>当我们偶然窥见苍苍山色，潇潇海雨的时候；</p>
+<p>当我们感受晨曦氤氲，山岚凄迷，虹彩幻化的时候，</p>
+<p>我们为什么会觉得幸福，随后忘记许多烦恼呢？</p>
+<p>或许，是因为在那一刻，</p>
+<p>我们终于从日常生活的琐碎中抽离，</p>
+<p>终于不再执着于眼前的得失，也不再困顿于人与人之间的纷扰。</p>
+<p>我们忽然意识到：</p>
+<p>自身之外，还有如此辽阔的天地；</p>
+<p>眼前的生活之外，还有如此浩瀚的世界。</p>
+<p>我们之所以常常感到烦恼，</p>
+<p>是因为我们始终生活在社会之中。</p>
+<p>我们追逐着，比较着，试图在既定的秩序中找到自己的位置。</p>
+<p>久而久之，便容易忘记：</p>
+<p>人除了社会属性，还有自然属性。</p>
+<p>我们不仅是某种身份、某种关系、某种社会角色的承担者，</p>
+<p>我们也是时间的见证者，我们还是自然的韵律。</p></article><section class="reading"><div class="gallery"><div class="rail"><figure class="frame"><img src="img/02-dusk-boat.png" alt="暮色湖面与孤舟栈架"></figure><figure class="frame"><img src="img/03-sunrise-mist.png" alt="雾岭间的日出"></figure><figure class="frame"><img src="img/04-blue-ridges.png" alt="暮色中层叠的蓝色山峦"></figure><figure class="frame"><img src="img/05-bamboo-lake.png" alt="竹影掩映的静湖"></figure><figure class="frame"><img src="img/06-far-hills.png" alt="云雾中层层叠叠的青山"></figure></div></div><article class="story"><p>当我们将目光投向更为广阔的天地时；</p>
+<p>当我们用宇宙的无限丈量个体的痛苦与烦恼时，</p>
+<p>一切便变得开阔许多。</p>
+<p>开阔不是痛苦因此消失，也不是烦恼因此失去意义，</p>
+<p>而是我们终于明白：</p>
+<p>个体的悲欢并非世界的全部；</p>
+<p>一时的困顿也并非生命的全部。</p>
+<p>可惜，天人有别。</p>
+<p>巍峨高山屹立不倒，浩荡江水奔腾不息，</p>
+<p>而人的一生，不过短短数十载。</p>
+<p>山水挣脱时间的束缚，存在的时间越是长远，</p>
+<p>个人生命便越显得越是须臾。</p>
+<p>我们在漫长的时间里出生，又在漫长的时间里离去。</p>
+<p>曾经以为重要的一切，终究会随着岁月渐渐远去。</p>
+<p>那么，</p>
+<p>短暂是否就意味着渺小？</p>
+<p>瞬间是否就意味着毫无价值？</p>
+<p>其实，</p>
+<p>个人不必臆想伟大的停留，也不必哀叹瞬间的流逝。</p>
+<p>因为生命的意义从来不在于长久地占据什么，</p>
+<p>而是在于我们是否真正感受过什么。</p>
+<p>当眼眸映射伟大的一瞬，</p>
+<p>当心灵因山川河海触动的一霎，</p>
+<p>便是个人自然属性闪耀之时。</p>
+<p>彼时，我们不只是被生活裹挟的个体，</p>
+<p>而是能够感受天地、理解万物、与自然相通的鲜活生命。</p>
+<p>正所谓：</p>
+<p>天地之间，物各有主，</p>
+<p>苟非吾之所有，虽一毫而莫取。</p>
+<p>惟江上之清风，与山间之明月，</p>
+<p>耳得之而为声，目遇之而成色。</p>
+<p>取之无禁，用之不竭。</p>
+<p>是造物者之无尽藏也，而吾与子之所共适。</p>
+<p>山川不会因为我们的离去而消失，</p>
+<p>清风不会因为我们的短暂而停歇，</p>
+<p>明月也不会因为无人欣赏而失去光辉。</p>
+<p>我们无法拥有永恒，却可以在某个瞬间与永恒相遇。</p>
+<p>所以，我们且记住它的磅礴与厚重吧！</p>
+<p>记住山峦的沉默、江水的奔流，</p>
+<p>记住清风拂过面颊的轻柔，记住明月照亮山间的明朗。</p>
+<p>因为我们的不忘，于是亿万个瞬间得以延长。</p>
+<p>时间无法真正停留，但记忆能延续已逝的种种。</p>
+<p>当肉体凡胎被宏伟宇宙所裹挟，</p>
+<p>当有限的生命与无垠的天地相遇，</p>
+<p>我们血脉翻涌，倒也能吞吐百年。</p>
+<p>我们无法改变生命的长度，</p>
+<p>却能够在有限的生命里容纳广阔的世界。</p>
+<p>然而，</p>
+<p>当我们不得不面对另一个问题：</p>
+<p>我们究竟在哪里才能寻得一片真正属于心灵的天地？</p>
+<p>我们厌倦于到处路标，厌倦于人潮车河，</p>
+<p>于是离开喧嚣的城市，去往宁静而朴素的世界。</p>
+<p>我们归去，却惊见沧海已化桑田，</p>
+<p>原始的一切，都已无从寻觅。</p>
+<p>至此，武陵渔夫真正失去了他的桃花源。</p>
+<p>无奈接受失去的事实，我们转而与动物为伍。</p>
+<p>我们眼见它们平和而自足，不为纷扰所困。</p>
+<p>它们不会为了尚未发生的事情，反复忧虑；</p>
+<p>它们不会为了已经过去的事情，彻夜难眠。</p>
+<p>它们不为未来夜不成寐，也不为过去的罪过幽泣。</p>
+<p>它们没有一个不满于现状，没有一个为欲望癫狂；</p>
+<p>没有一个俯首称臣，也没有一个跪拜祖先；</p>
+<p>没有一个身份显赫，也没有一个垂头丧气。</p>
+<p>当然，我们不能确认它们是否真的没有烦恼，</p>
+<p>但在我们的确看见了生命的另一种可能：</p>
+<p>不必时时苛责自身，不必卖力向外界证明，</p>
+<p>不必将每一次得失视作生命的全部。</p>
+<p>我们应该与动物为伍，</p>
+<p>依循自己的本能，感受季节的更替，接受自然的安排。</p>
+<p>当我们不再执着占有、不再一味追逐，</p>
+<p>不再要求万事万物必须按照自己的意愿存在的时候，</p>
+<p>我们便能从原本熟视无睹的事物中发现生命的丰盈。</p>
+<p>那时，我们看山是巨人肩膀，看水是神之一滴。看云是仙之霓裳。</p>
+<p>当我们心有苍生的时候，</p>
+<p>我们便能以宽广的目光理解自身的多元。</p>
+<p>我们既蜉蝣于天地，也舞动于瞬间；</p>
+<p>我们既游走于人间，也惊叹于生命。</p>
+<p>我们知道天地如此辽阔，也不必因此否定自身。</p>
+<p>我们知道自己如此短暂，也不必因此感到悲哀；</p>
+<p>因为生命本不需要与山河争夺长久，也不必与星辰比较永恒。</p>
+<p>我们能够感受天地的壮阔，体会万物的生长，理解生命的来去，</p>
+<p>亦足矣。</p>
+<p>所以，</p>
+<p>当生活再次带来纷扰，</p>
+<p>当世事再次令人烦忧，</p>
+<p>不妨想起那些过往的山水，想起星辰的流转，想起清风与明月。</p>
+<p>不必急于与生活争辩，也不必执着于改变。</p>
+<p>正如苏轼所言：</p>
+<p>莫听穿林打叶声，何妨吟啸且徐行。</p>
+<p>竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生。</p>
+<p>料峭春风吹酒醒，微冷，山头斜照却相迎。</p>
+<p>回首向来萧瑟处，归去，</p>
+<p>也无风雨也无晴。</p>
+<p>人生并非一定要寻得一隅固守虚幻的桃花源，</p>
+<p>也并非一定要摆脱所有纷扰才能心生安宁。</p>
+<p>我们无法决定生命何时开始，也无法阻止时间向前，</p>
+<p>但至少可以决定，以怎样的心境走过眼前的岁月。</p>
+<p>我们不必追问生命能否长久，也不必哀叹一切终将消逝。</p>
+<p>只需在有限的时间里，看见山川，听见风雨，</p>
+<p>感受万物，也感受自己。</p>
+<p>天地无尽，人生有涯。</p>
+<p>所谓人生，不只是从出生走向消亡，</p>
+<p>而是一个不断认识世界、理解生命，并最终与天地共处的过程。</p>
+<p>我们生于天地之间，归于时间之中。</p>
+<p>在这短暂的来去之间，我们能够仰望星空，能够感受山河，</p>
+<p>能够为一朵花的盛开而欣喜，能够为一片叶的飘零而怅然，</p>
+<p>能够在艳阳高照、风雨摧残之后，依然从容前行，</p>
+<p>这，便是生命的意义。</p></article></section><div class="endspace"></div><script>(()=>{const article=document.querySelector('.story'),ps=[...article.querySelectorAll('p')],rail=document.querySelector('.rail'),cards=[...rail.children];const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.1,rootMargin:'0px 0px -5% 0px'});ps.forEach(p=>io.observe(p));let busy=false;function update(){const vh=innerHeight,r=article.getBoundingClientRect(),range=Math.max(1,article.offsetHeight-vh*.35),progress=Math.max(0,Math.min(1,(-r.top+vh*.45)/range)),travel=Math.max(0,rail.scrollWidth-innerWidth+innerWidth*.14);const railT=Math.max(0,Math.min(1,progress)),railEase=railT*railT*(3-2*railT);document.documentElement.style.setProperty('--shift',(-travel*railEase)+'px');document.documentElement.style.setProperty('--progress',progress);document.documentElement.style.setProperty('--heroY',Math.min(scrollY,vh)*-.06+'px');const y=vh*.68;let active=-1;ps.forEach((p,i)=>{const b=p.getBoundingClientRect();if(b.top<y&&b.bottom>y){p.classList.add('visible','current');active=i}else p.classList.remove('current')});cards.forEach((c,i)=>c.classList.toggle('active',i===Math.min(cards.length-1,Math.floor(progress*cards.length))));if(active>=0)document.documentElement.style.setProperty('--progress',Math.max(progress,active/Math.max(1,ps.length-1)));busy=false}function tick(){if(!busy){requestAnimationFrame(update);busy=true}}addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);update()})();</script><style>
+/* 标题「天地之间」逐字渐显：透明度 0 → 1，伴随轻微上浮与去模糊 */
+.hero h1{--tls:.24em}
+.hero h1 .t{display:inline-block;letter-spacing:0;margin-right:var(--tls);opacity:0;transform:translateY(14px);filter:blur(4px);animation:titleChar 1.15s cubic-bezier(.22,.61,.36,1) forwards}
+.hero h1 .t:last-child{margin-right:0}
+.hero h1 .t:nth-child(1){animation-delay:.18s}
+.hero h1 .t:nth-child(2){animation-delay:.30s}
+.hero h1 .t:nth-child(3){animation-delay:.42s}
+.hero h1 .t:nth-child(4){animation-delay:.54s}
+@keyframes titleChar{to{opacity:1;transform:none;filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){.hero h1 .t{opacity:1;transform:none;filter:none;animation:none}}
+</style>
+</body></html>

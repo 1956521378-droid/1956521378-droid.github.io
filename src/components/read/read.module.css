@@ -1,0 +1,310 @@
+.page {
+  --ink: var(--read-ink);
+  --muted: var(--read-muted);
+  background: var(--read-bg);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: clamp(28px, 6vw, 96px) clamp(20px, 5vw, 72px) clamp(80px, 12vw, 160px);
+  font-family: var(--font-zh);
+  overflow-x: clip;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: clamp(36px, 7vw, 92px);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+/* ---------- 开头：标题与导语 ---------- */
+
+.head {
+  max-width: 1120px;
+  margin: 0 auto clamp(56px, 9vw, 128px);
+}
+
+.kicker {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #a1441d;
+}
+
+.title {
+  margin: 20px 0 0;
+  font-family: var(--font-zh);
+  font-size: clamp(76px, 14vw, 180px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.titleEn {
+  margin: clamp(28px, 3vw, 44px) 0 0;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.19em;
+  white-space: pre-wrap;
+  color: #7d7468;
+  color: var(--muted);
+}
+
+.lede {
+  margin: clamp(40px, 6vw, 76px) 0 0;
+  max-width: 26ch;
+  font-size: clamp(20px, 2.4vw, 30px);
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+/* ---------- 图文交错 ---------- */
+
+.interlude {
+  max-width: 1120px;
+  margin: 0 auto clamp(80px, 12vw, 168px);
+  display: grid;
+  gap: clamp(56px, 9vw, 112px);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.3fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+}
+
+.row.flip {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+}
+
+.row.flip .figureCol {
+  order: 2;
+}
+
+.figureCol {
+  margin: 0;
+}
+
+.figure {
+  margin: 0;
+}
+
+/* 从整张对开版面里裁出其中一版 */
+.win {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background-color: #fbf8f3;
+  background-repeat: no-repeat;
+  box-shadow: 0 26px 52px -30px rgba(48, 44, 34, 0.5);
+}
+
+.winLeft {
+  aspect-ratio: 1650 / 2550;
+  background-size: 200% 100%;
+  background-position: left center;
+}
+
+.winRight {
+  aspect-ratio: 1650 / 2550;
+  background-size: 200% 100%;
+  background-position: right center;
+}
+
+.winFull {
+  aspect-ratio: 3300 / 2550;
+  background-size: cover;
+  background-position: center;
+}
+
+.figcap {
+  margin-top: 12px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  opacity: 0.78;
+}
+
+.note {
+  margin: 0;
+  font-size: clamp(15px, 1.45vw, 18px);
+  line-height: 2.05;
+  color: var(--muted);
+}
+
+.note strong {
+  display: block;
+  margin-bottom: 16px;
+  font-family: var(--font-zh);
+  font-size: clamp(21px, 2.3vw, 28px);
+  font-weight: 400;
+  line-height: 1.62;
+  color: var(--ink);
+}
+
+/* ---------- 书 ---------- */
+
+.readerHead {
+  position: relative;
+  z-index: 5;
+  max-width: 1120px;
+  /* 留出让书区上移的空间，避免被负外边距盖住 */
+  margin: 0 auto clamp(64px, 7.5vw, 112px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line-soft);
+  padding-top: clamp(24px, 4vw, 40px);
+}
+
+.readerTitle {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.readerHint {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+.bookWrap {
+  max-width: none;
+  margin: 0;
+  /* 出血到视口边缘：抵消 .page 的内边距 */
+  margin-inline: calc(-1 * clamp(20px, 5vw, 72px));
+  margin-block: calc(-1 * clamp(28px, 6vw, 96px)) 0;
+}
+
+/* ---------- 尾部 ---------- */
+
+.tail {
+  max-width: 1120px;
+  margin: clamp(72px, 11vw, 150px) auto 0;
+  padding-top: clamp(32px, 5vw, 56px);
+  border-top: 1px solid var(--line-soft);
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  text-align: center;
+}
+
+.pull {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 36px);
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.pullEn {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .row,
+  .row.flip {
+    grid-template-columns: 1fr;
+  }
+  .row.flip .figureCol {
+    order: 0;
+  }
+  .winLeft,
+  .winRight,
+  .winFull {
+    aspect-ratio: 4 / 3;
+    background-size: cover;
+    background-position: center;
+  }
+}
+/* 首句加粗：与后文同一行内流排 */
+.noteLead {
+  font-weight: 700;
+  color: var(--read-ink);
+  margin-bottom: 0;
+  font-size: inherit;
+  font-family: inherit;
+  line-height: inherit;
+  display: inline;
+}
+
+/* 真实照片直接铺进图文区块 */
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 26px 52px -30px rgba(48, 44, 34, 0.5);
+}
+
+/* 占位页：内容待补充 */
+.placeholder {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholderText {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* 轮播卡片交错排布 */
+.interlude {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(56px, 7vw, 104px);
+  margin-top: clamp(56px, 7vw, 104px);
+}
+
+.cardRow {
+  display: flex;
+  width: 100%;
+}
+
+.cardLeft {
+  justify-content: flex-start;
+  padding-left: clamp(0px, 4vw, 72px);
+}
+
+.cardRight {
+  justify-content: flex-end;
+  padding-right: clamp(0px, 4vw, 72px);
+}
+
+@media (max-width: 720px) {
+  .cardLeft,
+  .cardRight {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

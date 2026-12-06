@@ -1,0 +1,342 @@
+/* 全屏结语：一屏 16:9 杂志终章版式，所有尺寸用 vh / % 驱动，保证任何桌面高度都不溢出 */
+
+.root {
+  --paper: #f3efe5;
+  --paper-hi: #f7f3ea;
+  --paper-lo: #efeade;
+  --ink: #454438;
+  --ink-2: #5f5d51;
+  --ink-3: #6b685c;
+  --rule: #b7b09f;
+  --font-latin: 'Reflection Garamond', 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: var(--font-zh);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 纸面：极淡的对角明暗 + 颗粒，不走纯白 */
+.paper {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(125% 130% at 12% -10%, var(--paper-hi) 0%, var(--paper) 46%, var(--paper-lo) 100%);
+  will-change: opacity;
+}
+
+.paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 170px 170px;
+  opacity: 0.16;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+/* ---------- 花卉层：独立一层，压在文字下面 ---------- */
+.lilyLayer {
+  position: absolute;
+  /* 放大到接近半屏：左缘仍停在正文栏（56vw）之外，靠横向遮罩化进纸里 */
+  top: 0;
+  right: -8vw;
+  width: 54vw;
+  height: 100vh;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.lily {
+  width: 100%;
+  height: 100%;
+  will-change: clip-path, transform;
+  /* 边缘柔化：左缘化进纸里，下半部分淡成雾气，不吃正文与终句 */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.34) 15%, rgba(0, 0, 0, 0.86) 30%, #000 44%),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.55) 7%,
+      #000 16%,
+      #000 50%,
+      rgba(0, 0, 0, 0.24) 68%,
+      rgba(0, 0, 0, 0.07) 84%,
+      transparent 98%
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.34) 15%, rgba(0, 0, 0, 0.86) 30%, #000 44%),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.55) 7%,
+      #000 16%,
+      #000 50%,
+      rgba(0, 0, 0, 0.24) 68%,
+      rgba(0, 0, 0, 0.07) 84%,
+      transparent 98%
+    );
+  mask-composite: intersect;
+}
+
+.lilyImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 46% 45%;
+  opacity: 0.94;
+  transform: scale(1.12);
+  /* 已经调过色，这里只把残余背景再提亮一点，贴近纸色 */
+  filter: saturate(0.64) brightness(1.16) contrast(0.92);
+  display: block;
+}
+
+/* ---------- 版式 ---------- */
+.stage {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  padding: 8.4vh 4.6% 5.2vh 5.5%;
+  display: flex;
+  flex-direction: column;
+  /* 四层（标识／标题正文／终句／页脚）均分竖向余量，避免空白全堆在正文与终句之间 */
+  justify-content: space-between;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.5vw, 24px);
+  font-family: var(--font-latin);
+  font-size: clamp(10px, 1.32vh, 13px);
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.mastWord {
+  white-space: nowrap;
+  padding-left: 0.1em;
+}
+
+.ruleShort {
+  width: clamp(34px, 3.4vw, 58px);
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left center;
+  flex: none;
+}
+
+.ruleLong {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--rule) 0%, rgba(183, 176, 159, 0.55) 62%, rgba(183, 176, 159, 0.75) 100%);
+  transform-origin: left center;
+}
+
+.mastTail {
+  white-space: nowrap;
+  letter-spacing: 0.16em;
+  font-family: var(--font-zh);
+  font-size: clamp(10px, 1.42vh, 14px);
+  color: var(--ink-3);
+}
+
+/* 标题 */
+.copy {
+  margin-top: 0;
+  max-width: 56vw;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(26px, 5.05vh, 48px);
+  line-height: 1.38;
+  letter-spacing: 0.045em;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.titleLine {
+  display: block;
+}
+
+/* 正文 */
+.body {
+  margin-top: 2.4vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35em;
+  /* 夹在 48px 标题与 49px 终句之间：取标题的约 0.58 倍，读起来是「第二层」而不是小字 */
+  font-size: clamp(15px, 3vh, 28px);
+  line-height: 1.8;
+  letter-spacing: 0.035em;
+  color: var(--ink-2);
+}
+
+.para {
+  margin: 0;
+}
+
+.paraLine {
+  display: block;
+}
+
+/* 终句 */
+.climax {
+  position: relative;
+  /* 竖向余量交给 .stage 的 space-between 均分，不再自己吃掉全部空白 */
+  margin-top: 0;
+  padding-top: 1.6vh;
+}
+
+.climaxText {
+  margin: 0;
+  font-size: clamp(20px, min(5.2vh, 3.5vw), 49px);
+  line-height: 1.55;
+  letter-spacing: 0.055em;
+  font-weight: 400;
+  color: var(--ink);
+  /* 轻微倾斜，做出手写终章的仪式感；中文衬线没有真斜体，用位移实现 */
+  transform: skewX(-3.2deg);
+  transform-origin: left bottom;
+}
+
+.climaxLine {
+  display: block;
+  white-space: nowrap;
+}
+
+.curve {
+  position: absolute;
+  right: 4.2%;
+  bottom: -3.2vh;
+  width: min(46vw, 700px);
+  height: auto;
+  color: var(--rule);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* 底部 */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 26px);
+  margin-top: clamp(16px, 3.2vh, 34px);
+  font-family: var(--font-latin);
+  font-size: clamp(10px, 1.32vh, 13px);
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.footWord {
+  white-space: nowrap;
+}
+
+.footRule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--rule) 0%, rgba(183, 176, 159, 0.5) 70%, rgba(183, 176, 159, 0.1) 100%);
+  transform-origin: left center;
+}
+
+/* 右下角返回首页：与页脚同一行版式，不加面板、不加边框 */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 0 0.2em;
+  border: 0;
+  background: none;
+  font-family: var(--font-zh);
+  font-size: clamp(11px, 1.55vh, 14px);
+  line-height: 1;
+  letter-spacing: 0.24em;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color 0.35s ease, letter-spacing 0.35s ease;
+}
+
+.back::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.back {
+  position: relative;
+}
+
+.back:hover,
+.back:focus-visible {
+  color: var(--ink);
+  letter-spacing: 0.28em;
+  outline: none;
+}
+
+.back:hover::after,
+.back:focus-visible::after {
+  opacity: 0.45;
+}
+
+.backArrow {
+  width: 1.15em;
+  height: 1.15em;
+  transition: transform 0.35s ease;
+}
+
+.back:hover .backArrow,
+.back:focus-visible .backArrow {
+  transform: translateX(3px);
+}
+
+/* 矮屏（例如 1440×720 之类）收一点纵向节奏，不动构图 */
+@media (max-height: 760px) {
+  .stage {
+    padding-top: 7.2vh;
+  }
+
+  .copy {
+    margin-top: 4.2vh;
+  }
+
+  .body {
+    margin-top: 2.6vh;
+    gap: 1.2em;
+    font-size: clamp(14px, 2.45vh, 21px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .copy {
+    max-width: 54vw;
+  }
+
+  .lilyLayer {
+    width: 42vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper,
+  .lily {
+    transition: none !important;
+    animation: none !important;
+  }
+}

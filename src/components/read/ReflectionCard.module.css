@@ -1,0 +1,518 @@
+/* ============================================================
+   阅读感想 · 纸质叠层卡片（Layered Paper Cards）
+   ------------------------------------------------------------
+   几何全部照参考图量过：两张卡片以 stage 的百分比定位，各自轻微左倾，
+   stage 固定 1536:1024 的版面比例，所以任何宽度下叠层关系都不变。
+   卡内所有尺寸用 cqw（容器查询单位）跟着卡片自身宽度走，
+   1440 下与参考图同比例（参考卡宽 1126 ↔ 实现卡宽 909）。
+   ============================================================ */
+
+/* 卡片上的英文一律用古典衬线：参考图是 Cormorant Garamond 一路的书卷体，
+   站内 Semestha 是手写体（只用于站内标题），这里不借用。
+   字体自托管在 public/fonts，离线可用。 */
+@font-face {
+  font-family: 'Reflection Garamond';
+  src: url('/fonts/CormorantGaramond-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Reflection Garamond';
+  src: url('/fonts/CormorantGaramond-Italic-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+.band {
+  /* 纸色与墨色 */
+  --font-latin: 'Reflection Garamond', 'Cormorant Garamond', 'Times New Roman', Georgia, serif;
+  --ink: #454638;
+  --muted: #85816f;
+  --line: #d8cfba;
+  --paper-front: #eae0c5;
+  --paper-field: #f0e8d3;
+  --sage: #b2b390;
+  --sage-deep: #777d5d;
+  --sage-dark: #6a7052;
+  --back-ink: #3f4233;
+
+  /* 纸张颗粒：一层噪点，用 soft-light 叠上去，只提纹理不改色调 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: clamp(56px, 8vw, 118px);
+  margin-inline: calc(-1 * clamp(20px, 5vw, 72px));
+  padding: clamp(30px, 4.4vw, 66px) 0 clamp(42px, 6vw, 92px);
+  /* 不另铺底色：直接沿用阅读页纸色，避免出现一条色差横带 */
+  background: transparent;
+}
+
+/* 首页等非阅读页容器自带边距，不需要出血；由 bleed={false} 打开 */
+.band[data-bleed='false'] {
+  margin-inline: 0;
+  /* 首页上方紧接花图网格：留出正向间距，绝不上提，避免压住卡片 */
+  margin-top: clamp(28px, 5vh, 80px);
+  padding-top: 0;
+}
+
+/* 舞台顶部那段空纸是参考图构图的一部分，首页可以裁掉一部分，卡片本身比例不动 */
+.band[data-bleed='false'] .stage {
+  margin-top: 0;
+}
+
+/* 整块纸面颗粒：极轻，边缘用遮罩淡出，不出现纹理硬边 */
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.1;
+  mix-blend-mode: soft-light;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ---------- 版面 ---------- */
+
+.stage {
+  position: relative;
+  z-index: 1;
+  width: min(1240px, 90vw);
+  margin: 0 auto;
+  aspect-ratio: 1536 / 1024;
+}
+
+.slot {
+  position: absolute;
+  container-type: inline-size;
+}
+
+/* 后方绿卡：左上，轻微左倾 */
+.slotBack {
+  left: 7%;
+  top: 20.9%;
+  width: 59.4%;
+  height: 48%;
+  transform: rotate(-2deg);
+  z-index: 1;
+}
+
+/* 前景米白卡：右下，压住绿卡右下角 */
+.slotFront {
+  left: 21.9%;
+  top: 32.9%;
+  width: 73.3%;
+  height: 52.4%;
+  transform: rotate(-2.4deg);
+  z-index: 2;
+}
+
+/* GSAP 只动这一层（位移 / 透明度），不碰旋转与外层定位 */
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.paper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 纸纹：整张纸共用一层，soft-light 只做颗粒，不压暗、不改色相 */
+.paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--grain);
+  background-size: 150px 150px;
+  mix-blend-mode: soft-light;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* ---------- 后方绿卡 ---------- */
+
+.back {
+  display: flex;
+  flex-direction: column;
+  padding: 3.2cqw 5cqw 8.4cqw;
+  overflow: hidden;
+  border-radius: 4.3cqw;
+  background-color: var(--sage);
+  background-image: linear-gradient(148deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 52%);
+  color: var(--back-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 22px 38px -28px rgba(58, 52, 34, 0.4);
+}
+
+/* 植物压印：像压在纸里的实物，不是线描；压在右上角并被卡边裁掉一部分 */
+.print {
+  position: absolute;
+  top: 1%;
+  right: 4%;
+  width: 35%;
+  height: auto;
+  color: #6f7757;
+  opacity: 0.22;
+  transform: rotate(5deg);
+  filter: blur(0.2px);
+  pointer-events: none;
+}
+
+.kicker {
+  margin: 0;
+  font-family: var(--font-latin);
+  font-size: 2.2cqw;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--back-ink);
+  opacity: 0.8;
+}
+
+.backTitle {
+  margin: 1.4cqw 0 0;
+  font-family: var(--font-latin);
+  font-size: 7.9cqw;
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  color: var(--back-ink);
+}
+
+.backFoot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.8cqw;
+}
+
+.backRule {
+  display: block;
+  width: 22cqw;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.26;
+}
+
+.chapter {
+  font-family: var(--font-latin);
+  font-size: 1.9cqw;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* ---------- 前景米白卡 ---------- */
+
+.front {
+  display: flex;
+  flex-direction: column;
+  padding: 2.2cqw 4.8cqw 10.6cqw;
+  border-radius: 2.5cqw;
+  background-color: var(--paper-front);
+  background-image:
+    radial-gradient(118% 96% at 12% -14%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(90% 120% at 96% 104%, rgba(167, 143, 96, 0.1) 0%, rgba(167, 143, 96, 0) 62%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.66),
+    inset 0 0 24px 0 rgba(150, 130, 92, 0.06),
+    0 30px 52px -34px rgba(56, 50, 32, 0.4),
+    0 8px 16px -12px rgba(56, 50, 32, 0.18);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.25, 1), box-shadow 0.6s ease;
+}
+
+/* 悬停 / 聚焦：整张纸轻微上浮 */
+.slotFront:hover .front,
+.slotFront:focus-within .front {
+  transform: translateY(-6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 40px 62px -36px rgba(56, 50, 32, 0.44),
+    0 10px 20px -12px rgba(56, 50, 32, 0.2);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+
+.title {
+  margin: 1.8cqw 0 0;
+  font-family: var(--font-zh);
+  font-size: 3.9cqw;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: 0.035em;
+  color: var(--ink);
+}
+
+.headLabel {
+  margin: 0.25cqw 0 0;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  flex: none;
+  font-family: var(--font-latin);
+  font-size: 1.4cqw;
+  line-height: 1;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  opacity: 0.82;
+}
+
+.headLabel::before {
+  content: '';
+  display: block;
+  width: 13.2cqw;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.42;
+}
+
+.hint {
+  margin: 1cqw 0 0;
+  font-family: var(--font-zh);
+  font-size: 2.2cqw;
+  line-height: 1.32;
+  letter-spacing: 0.015em;
+  color: var(--ink);
+  opacity: 0.86;
+}
+
+/* 输入框：与卡片同族、略亮一点，极细描边 */
+.field {
+  position: relative;
+  margin-top: 0.6cqw;
+  border: 1px solid var(--line);
+  border-radius: 1.3cqw;
+  background: var(--paper-field);
+  box-shadow: inset 0 1px 2px rgba(90, 80, 56, 0.05);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, background-color 0.35s ease;
+}
+
+.field:focus-within {
+  border-color: #b8bd97;
+  background: #f7f2e6;
+  box-shadow: inset 0 1px 2px rgba(90, 80, 56, 0.04), 0 0 0 4px rgba(151, 160, 112, 0.11);
+}
+
+.fieldError {
+  border-color: #c3a186;
+  animation: fieldNudge 0.42s ease;
+}
+
+@keyframes fieldNudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  28% {
+    transform: translateX(-3px);
+  }
+  62% {
+    transform: translateX(2px);
+  }
+}
+
+.area {
+  display: block;
+  width: 100%;
+  height: 16.6cqw;
+  /* 底部留出字数统计的位置，长文不会压到计数 */
+  padding: 2.4cqw 2.6cqw 4.2cqw;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-zh);
+  font-size: 1.95cqw;
+  line-height: 1.9;
+  letter-spacing: 0.012em;
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(133, 129, 111, 0.4) transparent;
+}
+
+.area::placeholder {
+  color: #9b9682;
+  opacity: 0.9;
+}
+
+.area:read-only {
+  cursor: default;
+}
+
+.count {
+  position: absolute;
+  right: 2.3cqw;
+  bottom: 1.5cqw;
+  font-family: var(--font-latin);
+  font-size: 1.42cqw;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.errNote {
+  position: absolute;
+  left: 2.6cqw;
+  bottom: 1.4cqw;
+  margin: 0;
+  font-size: 1.32cqw;
+  letter-spacing: 0.05em;
+  color: #a2663c;
+}
+
+/* 底部一行：植物小枝 + 细线 ／ 提交按钮（贴住输入框下沿，卡底留大片纸白） */
+.foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+
+.mark {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  color: var(--sage-deep);
+}
+
+.markIcon {
+  width: 2.2cqw;
+  height: auto;
+  flex: none;
+}
+
+.markRule {
+  display: block;
+  width: 12.5cqw;
+  height: 1px;
+  background: var(--line);
+}
+
+.savedNote {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  font-size: 1.62cqw;
+  letter-spacing: 0.1em;
+  color: var(--sage-dark);
+}
+
+.savedIcon {
+  width: 1.7cqw;
+  height: auto;
+  flex: none;
+}
+
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1cqw;
+  min-width: 20.9cqw;
+  height: 6.5cqw;
+  padding: 0 2.8cqw;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--sage-deep);
+  color: #f4f0e2;
+  font-family: var(--font-zh);
+  font-size: 2.05cqw;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  box-shadow: 0 10px 18px -14px rgba(70, 74, 50, 0.7);
+  transition: background-color 0.35s ease, color 0.35s ease, transform 0.22s ease, box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.submit:hover {
+  background: var(--sage-dark);
+  box-shadow: 0 14px 24px -14px rgba(70, 74, 50, 0.75);
+}
+
+.submit:active {
+  transform: translateY(1px) scale(0.994);
+}
+
+.submit:focus-visible {
+  outline: 2px solid #a8b07f;
+  outline-offset: 3px;
+}
+
+.submitIcon {
+  width: 1.2cqw;
+  height: auto;
+  flex: none;
+  opacity: 0.9;
+}
+
+/* 已提交后的「再写一段」：空心，退到次要位置 */
+.submitGhost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--sage-dark);
+  box-shadow: none;
+  letter-spacing: 0.12em;
+}
+
+.submitGhost:hover {
+  background: rgba(174, 179, 149, 0.22);
+  border-color: #b8bd97;
+  box-shadow: none;
+}
+
+/* ---------- 窄一些的桌面：只收边距，不动叠层比例 ---------- */
+@media (max-width: 1200px) {
+  .stage {
+    width: 92vw;
+  }
+
+  .front {
+    padding: 2.2cqw 4.6cqw 10.4cqw;
+  }
+}
+
+/* ---------- 尊重 prefers-reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .front {
+    transition: none;
+  }
+
+  .slotFront:hover .front,
+  .slotFront:focus-within .front {
+    transform: none;
+  }
+
+  .fieldError {
+    animation: none;
+  }
+}
+

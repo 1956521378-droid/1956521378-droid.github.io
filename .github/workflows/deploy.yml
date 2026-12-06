@@ -1,0 +1,67 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Resolve base path
+        # 用户页/组织页（<owner>.github.io）→ 根路径，留空；
+        # 项目页（<owner>/<repo>）→ /<repo>。
+        # 也可以用仓库变量 BASE_PATH 手工覆盖（Settings → Secrets and variables → Actions → Variables）。
+        run: |
+          repo="${{ github.event.repository.name }}"
+          owner="${{ github.repository_owner }}"
+          if [ "$repo" = "$owner.github.io" ]; then bp=""; else bp="/$repo"; fi
+          if [ -n "${{ vars.BASE_PATH }}" ]; then bp="${{ vars.BASE_PATH }}"; fi
+          echo "NEXT_BASE_PATH=$bp" >> "$GITHUB_ENV"
+          echo "base path = '${bp}'"
+
+      - name: Install
+        run: npm ci
+
+      - name: Build static export
+        run: npm run build:static
+
+      - name: Sanity check
+        run: |
+          test -f out/index.html || { echo "out/index.html 缺失"; exit 1; }
+          test -f out/404.html || echo "警告：没有 404.html"
+          du -sh out
+          ls out | head -20
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,235 @@
+/* 整个视口就是这本书：左右铺满，不留边距。
+   书页版面 3300×2550（含页边空白），宽度撑满视口，
+   高度按比例算出后可能略超视口，上下被裁掉的部分正好是页边空白。 */
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  background: #f2ece2;
+}
+
+.book {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100vw;
+  height: 100vh;
+  perspective: 2800px;
+  perspective-origin: 50% 46%;
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.book:active {
+  cursor: grabbing;
+}
+
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.98s cubic-bezier(0.22, 0.61, 0.36, 1), visibility 0s linear 0.98s;
+  will-change: transform;
+  overflow: hidden;
+  background: #fbf8f3;
+  box-shadow:
+    0 40px 80px -30px rgba(48, 44, 34, 0.45),
+    0 12px 26px -14px rgba(48, 44, 34, 0.3);
+}
+
+.leaf img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  pointer-events: none;
+}
+
+/* 已翻走的纸：转 180° 后彻底隐藏，否则透视下会在左侧留一片白 */
+.turned {
+  transform: rotateY(-180deg);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.current,
+.below {
+  transform: rotateY(0deg);
+}
+
+/* 书脊（对折）阴影 */
+.spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 7%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(38, 34, 26, 0.26) 0%,
+    rgba(38, 34, 26, 0.1) 34%,
+    rgba(38, 34, 26, 0.02) 68%,
+    rgba(38, 34, 26, 0) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+/* 右侧纸张卷边高光 */
+.curl {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 3.4%;
+  pointer-events: none;
+  background: linear-gradient(
+    270deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.14) 42%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* 纸叠厚度：右侧边缘一叠细线 */
+.edges {
+  position: absolute;
+  top: 1.2%;
+  right: -10px;
+  bottom: 1.2%;
+  width: 10px;
+  z-index: 300;
+  pointer-events: none;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #e6e0d4 0px,
+    #e6e0d4 1px,
+    #f2ede3 1px,
+    #f2ede4 2px
+  );
+  box-shadow: 2px 0 6px -2px rgba(48, 44, 34, 0.35);
+}
+
+/* 中缝折痕 */
+.book::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: clamp(20px, 2.6vw, 52px);
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(40, 36, 28, 0) 0%,
+    rgba(40, 36, 28, 0.1) 42%,
+    rgba(40, 36, 28, 0.2) 50%,
+    rgba(40, 36, 28, 0.1) 58%,
+    rgba(40, 36, 28, 0) 100%
+  );
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 420;
+}
+
+/* 翻页键：贴近书页左右下角 */
+.navLeft,
+.navRight {
+  position: absolute;
+  bottom: clamp(16px, 3vh, 38px);
+  width: clamp(46px, 4.4vh, 60px);
+  height: clamp(46px, 4.4vh, 60px);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(251, 248, 243, 0.82);
+  box-shadow: 0 14px 34px -18px rgba(48, 44, 34, 0.62);
+  backdrop-filter: blur(8px);
+  color: #1f1c19;
+  font-size: clamp(17px, 1.8vh, 22px);
+  line-height: 1;
+  cursor: pointer;
+  z-index: 700;
+  transition: background 0.22s ease, opacity 0.22s ease, transform 0.22s ease;
+}
+
+.navLeft {
+  left: clamp(14px, 3vw, 54px);
+}
+
+.navRight {
+  right: clamp(14px, 3vw, 54px);
+}
+
+.navLeft:hover:not(:disabled),
+.navRight:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.96);
+  transform: translateY(-1px);
+}
+
+.navLeft:disabled,
+.navRight:disabled {
+  opacity: 0.24;
+  cursor: default;
+}
+
+/* 页码：底部居中，不挡点击 */
+.counter {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(22px, 3.4vh, 42px);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: rgba(252, 249, 244, 0.94);
+  box-shadow: 0 10px 26px -16px rgba(48, 44, 34, 0.55);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-zh);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: #2f2a22;
+  z-index: 650;
+  pointer-events: none;
+}
+
+.counter i {
+  font-style: normal;
+  opacity: 0.72;
+}
+
+.counter em {
+  margin-left: 8px;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  opacity: 0.66;
+}
+
+/* 减少动效：直接跳到终态 */
+@media (prefers-reduced-motion: reduce) {
+  .leaf {
+    transition: none !important;
+  }
+  .turned {
+    transition: none !important;
+    visibility: hidden;
+  }
+}

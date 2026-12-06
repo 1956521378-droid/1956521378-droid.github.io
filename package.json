@@ -1,0 +1,19 @@
+{
+  "name": "explore",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "build:static": "node scripts/build-static.mjs",
+    "serve:out": "node scripts/serve-out.mjs 3125"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  }
+}

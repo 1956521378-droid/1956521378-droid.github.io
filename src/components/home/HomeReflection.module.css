@@ -1,0 +1,14 @@
+/* 首页感想区外壳：只负责「提交后淡出」这一段过渡 */
+
+.wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.leaving {
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+}

@@ -124,7 +124,12 @@ export function parseQuantizedSplat(buffer) {
 export async function loadQuantizedSplat(url, onProgress) {
   const res = await fetch(url, { cache: 'force-cache' });
   if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-  const total = Number(res.headers.get('content-length')) || 0;
+
+  // GitHub Pages(Fastly) 会对 .bin 启用 gzip：此时 content-length 是压缩后长度，
+  // 而 reader 拿到的是解压后的字节，两者不能直接比较，进度也只能按"已收字节"显示。
+  const encoding = (res.headers.get('content-encoding') || 'identity').toLowerCase();
+  const compressed = encoding !== 'identity' && encoding !== '';
+  const total = compressed ? 0 : Number(res.headers.get('content-length')) || 0;
 
   let buffer;
   if (res.body?.getReader) {
@@ -152,8 +157,14 @@ export async function loadQuantizedSplat(url, onProgress) {
 
   // 完整性校验：代理/弱网偶尔会给出截断的 200 响应，截断数据仍能解析，
   // 但只会剩下一小撮点，表现为「花很淡很小」——这里直接判错，由上层重试或提示。
+  // 压缩传输时长度不可比（gzip 浏览器会自动解压，截断通常已由浏览器自身报错），
+  // 退化为「点数太少即视为坏数据」的下限检查。
   if (total && buffer.byteLength !== total) {
     throw new Error(`模型下载不完整：${buffer.byteLength}/${total} 字节`);
+  }
+  // 正常模型都是 15 MB 以上；低于 1 MB 只可能是残缺数据（解析时若长度不足会自己抛错）
+  if (buffer.byteLength < 1_000_000) {
+    throw new Error(`模型数据过小：${buffer.byteLength} 字节`);
   }
 
   return parseQuantizedSplat(buffer);

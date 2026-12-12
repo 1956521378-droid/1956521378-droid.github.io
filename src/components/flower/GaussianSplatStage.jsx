@@ -166,7 +166,8 @@ export default function GaussianSplatStage({ flower }) {
         const report = (pct) => {
           if (!disposed) setProgress(pct);
         };
-        if (flower.model.endsWith('.bin')) {
+        // 模型 URL 现在带内容指纹（…bin?v=xxxx），判断后缀前先剥掉查询串
+        if (flower.model.split('?')[0].endsWith('.bin')) {
           // 量化格式：19 MB 级，点的数量与分布不变
           geometry = await loadQuantizedSplat(flower.model, report);
         } else {
@@ -217,7 +218,44 @@ export default function GaussianSplatStage({ flower }) {
       // 允许按花微调（个别高调白底原片需要更近的机位），默认不缩放
       // 默认把主体再推近一点（0.84），让花卉占得更满、背景板的接缝被推出画面；
       // 个别图（高调白底、主体偏小）在数据里用 framing.scale 单独覆盖。
-      const distance = flower.framing?.distance ?? baseDistance * (flower.framing?.scale ?? 0.84);
+      // ?d=0.24 / ?y=0.12 可在地址栏临时覆盖取景，用来快速挑构图（不影响源码默认值）
+      const tuning = new URLSearchParams(window.location.search);
+      const tunedD = Number(tuning.get('d'));
+      const tunedY = Number(tuning.get('y'));
+      const tunedX = Number(tuning.get('x'));
+      const distance = Number.isFinite(tunedD) && tunedD > 0
+        ? tunedD
+        : (flower.framing?.distance ?? baseDistance * (flower.framing?.scale ?? 0.84));
+
+    // 允许把取景中心在模型空间里平移（单位与模型一致），用于「只拍某一段」的构图，
+    // 例如铃兰只拍上方垂铃，就让相机看向花球那一带。
+    if (flower.framing?.offset) {
+      center.x += flower.framing.offset.x ?? 0;
+      center.y += flower.framing.offset.y ?? 0;
+      center.z += flower.framing.offset.z ?? 0;
+    }
+    if (Number.isFinite(tunedY)) center.y += tunedY;
+    if (Number.isFinite(tunedX)) center.x += tunedX;
+
+    // ?debug=1 时在左下角输出取景与渲染环境的实测值，便于按设备排查构图差异
+    if (new URLSearchParams(window.location.search).get('debug') === '1') {
+      const box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9999;margin:0;padding:8px 10px;'
+        + 'border-radius:8px;background:rgba(0,0,0,.72);color:#fff;'
+        + 'font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;pointer-events:none';
+      box.textContent = [
+        `backend   ${mount.dataset.backend ?? '?'}`,
+        `viewport  ${window.innerWidth}x${window.innerHeight}  dpr=${window.devicePixelRatio}`,
+        `stage     ${width}x${height}  canvas=${renderer.domElement.width}x${renderer.domElement.height}`,
+        `radius    ${subject.radius.toFixed(4)}  halfW=${subject.halfWidth.toFixed(4)} `
+          + `halfH=${subject.halfHeight.toFixed(4)} halfD=${(subject.halfDepth ?? 0).toFixed(4)}`,
+        `splats    ${geometry.getAttribute('position').count}`,
+        `distance  ${distance.toFixed(4)}  base=${baseDistance.toFixed(4)}`,
+        `framing   ${JSON.stringify(flower.framing ?? null)}`,
+      ].join('\n');
+      document.body.appendChild(box);
+      setTimeout(() => box.remove(), 30000);
+    }
 
             // 三分之四视角：相机略偏到主体左前方，避免正对
       camera.position.set(center.x + distance * 0.16, center.y + distance * 0.06, center.z + distance);

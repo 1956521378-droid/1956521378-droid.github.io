@@ -14,6 +14,7 @@
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -88,11 +89,84 @@ child.on('exit', (code, signal) => {
     }
   }
 
+  // 尾斜杠兼容：Next 导出的是 `flower/sakura.html`，但 GitHub Pages / 多数对象存储
+  // 只做 `x → x.html` 映射，不做 `x/ → x/index.html`。这里给每个路由再补一份
+  // `flower/sakura/index.html`，让 `/flower/sakura` 与 `/flower/sakura/` 都能打开。
+  let mirrored = 0;
+  function mirrorRouteIndex(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === '_next') continue;
+        mirrorRouteIndex(full);
+        continue;
+      }
+      if (!entry.name.endsWith('.html')) continue;
+      if (entry.name === 'index.html' || entry.name === '404.html') continue;
+      const routeDir = path.join(dir, entry.name.slice(0, -'.html'.length));
+      const target = path.join(routeDir, 'index.html');
+      if (fs.existsSync(target)) continue;
+      fs.mkdirSync(routeDir, { recursive: true });
+      fs.copyFileSync(full, target);
+      mirrored += 1;
+    }
+  }
+  mirrorRouteIndex(outDir);
+
+  // 模型内容的指纹写进 URL：`/models/x.bin?v=<hash8>`。
+  // 浏览器对同名大文件会长期缓存（30 天），只改服务器头上的 no-cache 也救不回
+  // 已经落盘的旧副本；把 hash 挂到查询串上等于换了一个 URL，旧副本自然失效。
+  const hash = (file) => {
+    const buf = fs.readFileSync(file);
+    return crypto.createHash('md5').update(buf).digest('hex').slice(0, 8);
+  };
+  const modelVersions = new Map();
+  if (fs.existsSync(modelsDir)) {
+    for (const name of fs.readdirSync(modelsDir)) {
+      if (!name.endsWith('.bin')) continue;
+      modelVersions.set(name, hash(path.join(modelsDir, name)));
+    }
+  }
+  let versioned = 0;
+  function stampModels(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        stampModels(full);
+        continue;
+      }
+      if (!/\.(html|js|txt|json)$/.test(entry.name)) continue;
+      if (fs.statSync(full).size > 8 * 1024 * 1024) continue;
+      let text = fs.readFileSync(full, 'utf8');
+      let touched = false;
+      for (const [name, v] of modelVersions) {
+        const from = `/models/${name}`;
+        const to = `/models/${name}?v=${v}`;
+        const next = text.split(from).join(to).split(`${to}?v=${v}`).join(to);
+        if (next !== text) {
+          text = next;
+          touched = true;
+        }
+      }
+      if (touched) {
+        fs.writeFileSync(full, text);
+        versioned += 1;
+      }
+    }
+  }
+  stampModels(outDir);
+
   const { files, bytes } = walk(outDir);
   console.log(`\n[build:static] 完成 → ${outDir}`);
   console.log(`[build:static] ${files} 个文件 / ${humanSize(bytes)}`);
   if (removedModels) {
     console.log(`[build:static] 已剔除 ${removedModels} 个 .ply 源模型（页面用 .bin）`);
+  }
+  if (versioned) {
+    console.log(`[build:static] 已为模型 URL 打上内容指纹（` + versioned + ` 个文件）`);
+  }
+  if (mirrored) {
+    console.log(`[build:static] 已生成 ${mirrored} 个 <route>/index.html（尾斜杠兼容）`);
   }
   console.log('[build:static] 上传：tar -czf explore-out.tar.gz -C out .  然后 scp 到服务器解包');
 });

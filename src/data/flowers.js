@@ -22,8 +22,8 @@ export const FLOWERS = [
     image: '/images/lily-of-the-valley.jpg',
     model: '/models/lily-of-the-valley.bin',
     backdrop: '/backdrops/lily-of-the-valley.jpg',
-    // 这张原片是浅色高调白底，自动取景会偏保守，稍微推近一点
-    framing: { scale: 0.78 },
+    // .ply 实测取景距离 0.6514 会让垂铃显得偏小，这里压到 0.45 让花体占满右侧画幅
+    framing: { distance: 0.22, offset: { y: 0.1 } },
     accent: '#E7E9D8',
   },
   {
@@ -34,7 +34,7 @@ export const FLOWERS = [
     image: '/images/sakura.jpg',
     model: '/models/sakura.bin',
     backdrop: '/backdrops/sakura.jpg',
-    framing: { scale: 0.8 },
+    framing: { distance: 0.65 },
     accent: '#D9C9C2',
   },
   {
@@ -44,6 +44,7 @@ export const FLOWERS = [
     quote: '言有所尽，意有所遗。',
     image: '/images/iris.jpg',
     model: '/models/iris.bin',
+    framing: { distance: 0.195 },
     backdrop: '/backdrops/iris.jpg',
     accent: '#D1D9B7',
   },
@@ -54,6 +55,7 @@ export const FLOWERS = [
     quote: '欲以困己，爱以丰盈。',
     image: '/images/tulip.jpg',
     model: '/models/tulip.bin',
+    framing: { distance: 0.25 },
     // 和其余四页一致：不做可视角限制，可以一路转到背面
     backdrop: '/backdrops/tulip.jpg',
     accent: '#ABBB78',
@@ -65,6 +67,9 @@ export const FLOWERS = [
     quote: '层层观心，步步知己。',
     image: '/images/camellia.jpg',
     model: '/models/camellia.bin',
+    // 正面单视角重建：0.1626 太近，绕到侧后方会贴进花体，看起来像"转不动"；退到 0.30 留出环绕半径
+    framing: { distance: 0.2, offset: { x: 0.05 } },
+    orbit: { azimuth: Math.PI, polar: Math.PI / 2 },
     backdrop: '/backdrops/camellia.jpg',
     accent: '#F6F9F8',
   },

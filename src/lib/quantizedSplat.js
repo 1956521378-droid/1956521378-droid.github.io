@@ -150,5 +150,11 @@ export async function loadQuantizedSplat(url, onProgress) {
     onProgress?.(null);
   }
 
+  // 完整性校验：代理/弱网偶尔会给出截断的 200 响应，截断数据仍能解析，
+  // 但只会剩下一小撮点，表现为「花很淡很小」——这里直接判错，由上层重试或提示。
+  if (total && buffer.byteLength !== total) {
+    throw new Error(`模型下载不完整：${buffer.byteLength}/${total} 字节`);
+  }
+
   return parseQuantizedSplat(buffer);
 }

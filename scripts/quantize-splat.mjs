@@ -46,29 +46,26 @@ async function parsePly(file) {
   return { n, floats: new Float32Array(aligned.buffer) };
 }
 
-// NaN / Inf 点不删除（保持索引与 PLY 一一对应，避免顶点顺序变化影响渲染），
-// 就地替换成安全默认值：位置 0、f_dc 0、不透明度 -10（≈透明）、尺度 -10（≈极小）、旋转单位元。
-const SAFE = { pos: 0, f_dc: 0, opacity: -10, scale: -10, rot: [1, 0, 0, 0] };
+// NaN / Inf 点直接剔除（不再补零）。
+// 补零会在原点堆出一批退化高斯，把 measureSubject 的 α²-z 直方图拉偏，
+// 取景半径塌陷后相机直接钻进模型内部（表现为"一块糊面板"）。
 function sanitizeNonFinite(floats, n) {
-  let fixed = 0;
+  const keep = new Float32Array(n * 14);
+  let m = 0;
   for (let i = 0; i < n; i++) {
     const o = i * 14;
     let bad = false;
-    for (let c = 0; c < 14; c++) if (!Number.isFinite(floats[o + c])) { bad = true; break; }
-    if (!bad) continue;
-    // x,y,z
-    for (let c = 0; c < 3; c++) floats[o + c] = SAFE.pos;
-    // f_dc_0..2
-    for (let c = 3; c < 6; c++) floats[o + c] = SAFE.f_dc;
-    // opacity
-    floats[o + 6] = SAFE.opacity;
-    // scale_0..2
-    for (let c = 7; c < 10; c++) floats[o + c] = SAFE.scale;
-    // rot_0..3
-    for (let c = 0; c < 4; c++) floats[o + 10 + c] = SAFE.rot[c];
-    fixed++;
+    for (let c = 0; c < 14; c++) {
+      if (!Number.isFinite(floats[o + c])) {
+        bad = true;
+        break;
+      }
+    }
+    if (bad) continue;
+    keep.set(floats.subarray(o, o + 14), m * 14);
+    m++;
   }
-  return { floats, n, dropped: fixed };
+  return { floats: keep.subarray(0, m * 14), n: m, dropped: n - m };
 }
 
 function rangeOf(floats, n, base, count) {
